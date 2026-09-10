@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-bengali: var(--font-bangla);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  /* --primary is gold (see the "primary button flipped to gold" note below) — this pair
+     is for the one spot that specifically needs brand NAVY regardless of what --primary
+     means, so it doesn't silently follow --primary if that ever changes again. */
+  --color-brand-navy-foreground: var(--brand-navy-foreground);
+  --color-brand-navy: var(--brand-navy);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * "Cadre" — Navy + Gold, ported over from the previous web-quiz build (web-quiz-old,
+ * app/globals.css) in place of this project's original teal/orange OKLCH palette.
+ * Hex literals, not oklch() — these are the exact tuned values from that build (verified
+ * against real screenshots across this repo's whole session), not worth re-deriving in a
+ * different color space and risking drift. Shape tokens (--radius*) are UNCHANGED — this
+ * is a color-only swap, this project's pill/rounded-corner scale stays as it was.
+ */
+:root {
+  --background: #f5f3ee;        /* ground */
+  --foreground: #14203a;        /* ink */
+  --card: #ffffff;              /* surface */
+  --card-foreground: #14203a;   /* ink */
+  --popover: #ffffff;           /* surface */
+  --popover-foreground: #14203a;/* ink */
+  /* Gold, not navy — per mobile/lib/core/theme/app_colors.dart's BrandColors.gold
+     (#B8860B). Same fill as --accent below — mobile treats this gold as one signature
+     color, not two separate roles, so primary and accent intentionally match here too. */
+  --primary: #b8860b;           /* gold */
+  --primary-foreground: var(--foreground); /* on request: follow the page's own text color, not a bespoke navy */
+  --brand-navy: #0b2545;
+  --brand-navy-foreground: #ffffff;
+  --secondary: #faf8f3;         /* surface-raised */
+  --secondary-foreground: #0b2545; /* heading */
+  --muted: #faf8f3;             /* surface-raised */
+  --muted-foreground: #52607a;  /* ink-muted */
+  --accent: #b8860b;            /* gold */
+  --accent-foreground: #0b2545; /* navy text reads on gold in both themes — gold itself doesn't change between themes */
+  --destructive: #b3261e;       /* danger */
+  --border: #e3ddc9;            /* line */
+  --input: #e3ddc9;             /* line */
+  --ring: #b8860b;              /* accent */
+  --chart-1: #0b2545;           /* navy */
+  --chart-2: #b8860b;           /* gold */
+  --chart-3: #16a34a;           /* success */
+  --chart-4: #52607a;           /* ink-muted */
+  --chart-5: #8a6a1e;           /* accent-deep */
+  --radius: 0.75rem;
+  --sidebar: #faf8f3;
+  --sidebar-foreground: #14203a;
+  --sidebar-primary: #0b2545;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #fbf3de;      /* accent-wash */
+  --sidebar-accent-foreground: #8a6a1e; /* accent-deep */
+  --sidebar-border: #e3ddc9;
+  --sidebar-ring: #b8860b;
+}
+
+.dark {
+  --background: #0a1420;        /* ground (dark) */
+  --foreground: #f0ece2;        /* ink (dark) */
+  --card: #14212e;              /* surface (dark) */
+  --card-foreground: #f0ece2;
+  --popover: #14212e;
+  --popover-foreground: #f0ece2;
+  --primary: #b8860b;           /* gold — same hex both themes */
+  --primary-foreground: var(--foreground); /* on request: follow the page's own text color, not a bespoke navy */
+  /* Lifted, not the flat brand navy — #0b2545 sits almost on top of this dark
+     background (#0a1420), same reasoning mobile's own dark theme documents for its
+     primaryContainer. */
+  --brand-navy: #1e4478;
+  --brand-navy-foreground: #ffffff;
+  --secondary: #1c2c3d;         /* surface-raised (dark) */
+  --secondary-foreground: #f0ece2; /* heading (dark) */
+  --muted: #1c2c3d;
+  --muted-foreground: #9fb0b8;  /* ink-muted (dark) */
+  --accent: #b8860b;            /* gold — same hex both themes */
+  --accent-foreground: #0b2545;
+  --destructive: #ef6157;       /* danger (dark) */
+  --border: #29394c;            /* line (dark) */
+  --input: #29394c;
+  --ring: #b8860b;
+  --chart-1: #1e4478;
+  --chart-2: #b8860b;
+  --chart-3: #34d399;           /* success (dark) */
+  --chart-4: #9fb0b8;
+  --chart-5: #e8c468;           /* accent-deep (dark) */
+  --sidebar: #1c2c3d;
+  --sidebar-foreground: #f0ece2;
+  --sidebar-primary: #1e4478;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2e2410;      /* accent-wash (dark) */
+  --sidebar-accent-foreground: #e8c468; /* accent-deep (dark) */
+  --sidebar-border: #29394c;
+  --sidebar-ring: #b8860b;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans scroll-smooth;
+  }
+}
