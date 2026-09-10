@@ -18,7 +18,7 @@ const formatNumber = (value: number) => value.toLocaleString("bn-BD");
 
 export default function ShareCardLandscape({ candidateNo, name, score, total, siteUrl, rankMessage }: ShareCardLandscapeProps) {
   const percentage = total ? Math.round((score / total) * 100) : 0;
-  const siteLabel = siteUrl.replace(/^https?:\/\//, "");
+  const siteLabel = siteUrl;
 
   return (
     <div className="@container relative w-full max-w-lg overflow-hidden rounded-lg border border-border bg-[color:color-mix(in_oklch,color-mix(in_oklch,var(--card)_85%,var(--secondary)_15%)_72%,transparent)] bg-[image:radial-gradient(circle_at_85%_0%,color-mix(in_oklch,var(--accent)_7%,transparent),transparent_30%),radial-gradient(circle_at_0%_100%,color-mix(in_oklch,var(--primary)_6%,transparent),transparent_34%),linear-gradient(to_right,color-mix(in_oklch,var(--border)_22%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--border)_22%,transparent)_1px,transparent_1px)] bg-[size:auto,auto,1.5rem_1.5rem,1.5rem_1.5rem] p-[clamp(1rem,5cqi,1.75rem)] shadow-[0_24px_80px_color-mix(in_oklch,var(--primary)_14%,transparent)] backdrop-blur-md">

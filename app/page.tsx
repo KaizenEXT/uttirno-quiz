@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PiArrowUpRight, PiCheckCircle, PiCrown, PiSparkle } from "react-icons/pi";
+import { PiArrowUpRight, PiCheckCircle, PiCrown } from "react-icons/pi";
+import { MdExplore } from "react-icons/md";
 import { LockKeyhole } from "lucide-react";
 
 import { content } from "@/constants/content";
@@ -70,7 +71,7 @@ export default async function HomePage() {
       <section className="relative z-10 mx-auto grid min-h-[min(820px,100vh)] w-full max-w-7xl items-center gap-14 px-6 pb-20 pt-32 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20 lg:px-10">
         <div className="max-w-2xl">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm">
-            <PiSparkle aria-hidden="true" className="size-4 text-accent" />
+            <MdExplore aria-hidden="true" className="size-4 text-accent" />
             <span className="font-bengali">{content.hero_badge}</span>
           </div>
           <h1 className="font-bengali text-5xl font-semibold leading-[1.18] tracking-tight sm:text-7xl">

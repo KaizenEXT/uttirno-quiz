@@ -9,7 +9,7 @@ import { cloneElement, useEffect, useState } from "react";
 import { content } from "@/constants/content";
 import { buttonVariants } from "@/components/ui/button";
 import { getOrCreateExamSessionId } from "@/lib/exam-session";
-import { loadAttemptResult, loadLastAttemptId, saveAttempt } from "@/lib/attempt-session";
+import { loadAttempt, loadAttemptResult, loadLastAttemptId, saveAttempt } from "@/lib/attempt-session";
 import { ApiError, getActiveCampaign, startAttempt } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -39,11 +39,21 @@ export default function ExamRulesDialog({ children, nativeButton = true }: ExamR
   // button skips the whole "start exam" flow entirely (no point re-opening the rules
   // dialog for an exam already finished) and goes straight to the share page instead.
   const [completedAttemptId, setCompletedAttemptId] = useState<string | null>(null);
+  // Set when this browser has an attempt that was started but never submitted — the
+  // actual bug this pair of states was added for: a visitor who left mid-exam and came
+  // back was seeing a brand new attempt instead of resuming this one. Checked
+  // separately from completedAttemptId (mutually exclusive — an attempt is either
+  // submitted or it isn't) so the button can send them to the right place: /exams to
+  // keep answering, not /share to see a result that doesn't exist yet.
+  const [resumeAttemptId, setResumeAttemptId] = useState<string | null>(null);
 
   useEffect(() => {
     const id = loadLastAttemptId();
-    if (id && loadAttemptResult(id)) {
+    if (!id) return;
+    if (loadAttemptResult(id)) {
       setCompletedAttemptId(id);
+    } else if (loadAttempt(id)) {
+      setResumeAttemptId(id);
     }
   }, []);
 
@@ -86,11 +96,15 @@ export default function ExamRulesDialog({ children, nativeButton = true }: ExamR
       router.push(`/exams?sessionId=${encodeURIComponent(attempt.attemptId)}`);
     } catch (caught) {
       // A 409 with an attemptId means this visitor already has one for this campaign
-      // (the three-tier uniqueness gate — see server/src/routes/quiz-funnel.ts) — send
-      // them straight to their result instead of dead-ending on an error they can't
-      // act on.
+      // (the three-tier uniqueness gate — see server/src/routes/quiz-funnel.ts). The
+      // useEffect above already handles this for a browser with a local cache — this
+      // branch is the fallback for when it doesn't (cache cleared but the cookie
+      // deviceId/ipHash still matched server-side). Best effort without a "fetch
+      // attempt by id" endpoint: send them to /exams, which resumes if a local draft
+      // exists, or shows a plain "start over" message if not — either way, not the
+      // dead-end error this used to be.
       if (caught instanceof ApiError && caught.status === 409 && caught.attemptId) {
-        router.push(`/share?sessionId=${encodeURIComponent(caught.attemptId)}`);
+        router.push(`/exams?sessionId=${encodeURIComponent(caught.attemptId)}`);
         return;
       }
       setError(
@@ -117,6 +131,22 @@ export default function ExamRulesDialog({ children, nativeButton = true }: ExamR
       } as React.HTMLAttributes<HTMLElement>,
       <>
         {content.hero_cta_completed}
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </>,
+    );
+  }
+
+  if (resumeAttemptId) {
+    return cloneElement(
+      children,
+      {
+        onClick: (event: React.MouseEvent) => {
+          event.preventDefault();
+          router.push(`/exams?sessionId=${encodeURIComponent(resumeAttemptId)}`);
+        },
+      } as React.HTMLAttributes<HTMLElement>,
+      <>
+        {content.hero_cta_resume}
         <ArrowRight aria-hidden="true" className="size-4" />
       </>,
     );

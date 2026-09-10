@@ -37,7 +37,7 @@ function optionImage(question: Question, key: OptionKey): string | null {
 
 function hasClaimedReward(attemptId: string): boolean {
   if (typeof window === "undefined") return false;
-  return sessionStorage.getItem(rewardClaimKey(attemptId)) !== null;
+  return localStorage.getItem(rewardClaimKey(attemptId)) !== null;
 }
 
 type ExamArenaProps = {
@@ -54,7 +54,7 @@ type ExamDraft = {
 
 function getSavedDraft(attemptId: string, questionCount: number): ExamDraft | null {
   if (typeof window === "undefined") return null;
-  const saved = sessionStorage.getItem(draftKey(attemptId));
+  const saved = localStorage.getItem(draftKey(attemptId));
   if (!saved) return null;
   try {
     const parsed = JSON.parse(saved) as ExamDraft;
@@ -67,7 +67,7 @@ function getSavedDraft(attemptId: string, questionCount: number): ExamDraft | nu
       skippedIds: Array.isArray(parsed.skippedIds) ? parsed.skippedIds : [],
     };
   } catch {
-    sessionStorage.removeItem(draftKey(attemptId));
+    localStorage.removeItem(draftKey(attemptId));
     return null;
   }
 }
@@ -128,7 +128,7 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
     if (!currentQuestion) return;
     const nextAnswers = { ...answers, [currentQuestion.id]: key };
     setAnswers(nextAnswers);
-    sessionStorage.setItem(draftKey(attemptId), JSON.stringify({ currentIndex, answers: nextAnswers, skippedIds }));
+    localStorage.setItem(draftKey(attemptId), JSON.stringify({ currentIndex, answers: nextAnswers, skippedIds }));
   };
 
   const finishExam = useCallback(async (reason: AutoSubmitReason = null) => {
@@ -144,7 +144,7 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
       setResult(outcome);
       setAutoSubmitReason(reason);
       setIsSubmitted(true);
-      sessionStorage.removeItem(draftKey(attemptId));
+      localStorage.removeItem(draftKey(attemptId));
     } catch (caught) {
       submittingRef.current = false;
       setSubmitError(
@@ -157,7 +157,7 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
 
   useEffect(() => {
     if (!isSubmitted && attempt) {
-      sessionStorage.setItem(draftKey(attemptId), JSON.stringify({ currentIndex, answers, skippedIds }));
+      localStorage.setItem(draftKey(attemptId), JSON.stringify({ currentIndex, answers, skippedIds }));
     }
   }, [answers, attempt, attemptId, currentIndex, isSubmitted, skippedIds]);
 
@@ -218,8 +218,11 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
 
   if (!attempt) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-background px-6 text-center text-foreground">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
         <p className="font-bengali text-muted-foreground">{content.exam_session_invalid}</p>
+        <Link href="/" className="font-bengali text-sm text-primary underline-offset-4 hover:underline">
+          {content.exam_return_home}
+        </Link>
       </main>
     );
   }
@@ -273,8 +276,11 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
 
   if (!currentQuestion) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-background px-6 text-center text-foreground">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
         <p className="font-bengali text-muted-foreground">{content.exam_session_invalid}</p>
+        <Link href="/" className="font-bengali text-sm text-primary underline-offset-4 hover:underline">
+          {content.exam_return_home}
+        </Link>
       </main>
     );
   }

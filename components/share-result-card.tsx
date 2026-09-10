@@ -10,11 +10,11 @@ import { Button } from "@/components/ui/button";
 import ShareCardLandscape from "@/components/share-card-landscape";
 import { loadAttemptResult } from "@/lib/attempt-session";
 import { formatRankMessage } from "@/lib/rank-message";
+import { SITE_URL } from "@/lib/site-config";
 
 type ShareResultCardProps = { sessionId?: string };
 
 const claimKey = (sessionId: string) => `uttirno:reward-claim:${sessionId}`;
-const DEFAULT_SITE_URL = "https://quiz.uttirno.com";
 
 type StoredClaim = { name?: string };
 
@@ -34,14 +34,13 @@ export default function ShareResultCard({ sessionId }: ShareResultCardProps) {
   const [total, setTotal] = useState(0);
   const [rankMessage, setRankMessage] = useState("");
   const [candidateNo, setCandidateNo] = useState("");
-  const [siteUrl, setSiteUrl] = useState(DEFAULT_SITE_URL);
+
+  const siteUrl = SITE_URL;
 
   useEffect(() => {
     if (!sessionId) return;
 
-    // Real server result (rank/percentile/correctCount), persisted by exam-arena.tsx's
-    // finishExam — not the fabricated candidate-count estimate this card used to derive
-    // on its own.
+
     const result = loadAttemptResult(sessionId);
     try {
       const claim = JSON.parse(sessionStorage.getItem(claimKey(sessionId)) ?? "null") as StoredClaim | null;
@@ -53,7 +52,6 @@ export default function ShareResultCard({ sessionId }: ShareResultCardProps) {
     setTotal(result?.totalCount ?? 0);
     setRankMessage(result ? formatRankMessage(result) : "");
     setCandidateNo(deriveCandidateNo(sessionId));
-    setSiteUrl(window.location.origin || DEFAULT_SITE_URL);
     setIsReady(true);
   }, [sessionId]);
 
