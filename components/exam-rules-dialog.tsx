@@ -9,6 +9,7 @@ import { cloneElement, useEffect, useState } from "react";
 import { content } from "@/constants/content";
 import { buttonVariants } from "@/components/ui/button";
 import { getOrCreateExamSessionId } from "@/lib/exam-session";
+import { getMetaLeadId } from "@/lib/meta-lead";
 import { loadAttempt, loadAttemptResult, loadLastAttemptId, saveAttempt } from "@/lib/attempt-session";
 import { ApiError, getActiveCampaign, startAttempt } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -90,8 +91,9 @@ export default function ExamRulesDialog({ children, nativeButton = true }: ExamR
     setError(null);
     try {
       const deviceId = getOrCreateExamSessionId();
+      const metaLeadId = getMetaLeadId();
       const campaign = await getActiveCampaign();
-      const attempt = await startAttempt(campaign.slug, { deviceId });
+      const attempt = await startAttempt(campaign.slug, { deviceId, metaLeadId: metaLeadId ?? undefined });
       saveAttempt(attempt);
       router.push(`/exams?sessionId=${encodeURIComponent(attempt.attemptId)}`);
     } catch (caught) {

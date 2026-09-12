@@ -13,6 +13,7 @@ import Navbar from "@/components/landing/navbar";
 import ScrollToTop from "@/components/landing/scroll-to-top";
 import ThemeLogo from "@/components/theme-logo";
 import ExamRulesDialog from "@/components/exam-rules-dialog";
+import MetaLeadCapture from "@/components/meta-lead-capture";
 
 const structuredData = [
   {
@@ -42,7 +43,17 @@ const structuredData = [
   },
 ];
 
-export default async function HomePage() {
+type HomePageProps = {
+  searchParams: Promise<{ lead_id?: string | string[] }>;
+};
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  // Meta's Instant Form Thank-You-screen redirect carries the lead id here as
+  // ?lead_id={{lead_id}} — see lib/meta-lead.ts for why it's cookied rather than just
+  // read at click time.
+  const params = await searchParams;
+  const leadId = Array.isArray(params.lead_id) ? params.lead_id[0] : params.lead_id;
+
   // Real question count/duration from the active campaign, server-fetched (no client
   // loading flash) — content.ts's hero_card_question_count/hero_card_duration stay as
   // the fallback only if the API is unreachable, so the marketing page never hard-fails
@@ -63,6 +74,7 @@ export default async function HomePage() {
       />
       <Navbar />
       <ScrollToTop />
+      <MetaLeadCapture leadId={leadId} />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_8%,color-mix(in_oklch,var(--accent)_12%,transparent),transparent_24%),radial-gradient(circle_at_18%_28%,color-mix(in_oklch,var(--primary)_12%,transparent),transparent_30%),linear-gradient(to_right,color-mix(in_oklch,var(--border)_45%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--border)_45%,transparent)_1px,transparent_1px)] bg-[size:auto,auto,4rem_4rem,4rem_4rem] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
