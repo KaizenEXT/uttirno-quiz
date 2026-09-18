@@ -5,7 +5,7 @@
  * swallowed silently.
  */
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:4300").replace(/\/$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:4400").replace(/\/$/, "");
 
 export interface Campaign {
   slug: string;
