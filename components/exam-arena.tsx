@@ -114,6 +114,8 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
   }, [answers]);
 
   const questions = attempt?.questions ?? [];
+  // Proof this browser started the attempt; the server refuses a submit without it.
+  const claimToken = attempt?.claimToken;
   const totalQuestions = questions.length;
   const currentQuestion = questions[currentIndex];
   const answeredCount = Object.keys(answers).length;
@@ -139,7 +141,7 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
 
     const payload = questions.map((q) => ({ questionId: q.id, selected: answersRef.current[q.id] ?? null }));
     try {
-      const outcome = await submitAttempt(attemptId, payload);
+      const outcome = await submitAttempt(attemptId, payload, claimToken);
       saveAttemptResult(attemptId, outcome);
       setResult(outcome);
       setAutoSubmitReason(reason);
@@ -153,7 +155,7 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
     } finally {
       setIsSubmitting(false);
     }
-  }, [attemptId, isSubmitted, questions]);
+  }, [attemptId, claimToken, isSubmitted, questions]);
 
   useEffect(() => {
     if (!isSubmitted && attempt) {
@@ -188,7 +190,7 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
       // Best-effort: a normal fetch (finishExam's submitAttempt) can be silently
       // cancelled mid-flight once real unload starts — sendBeacon survives it.
       const payload = questions.map((q) => ({ questionId: q.id, selected: answersRef.current[q.id] ?? null }));
-      submitAttemptBeacon(attemptId, payload);
+      submitAttemptBeacon(attemptId, payload, claimToken);
     };
 
     document.addEventListener("contextmenu", preventRestrictedAction);
@@ -214,7 +216,7 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
       window.removeEventListener("blur", handleWindowBlur);
       window.removeEventListener("pagehide", handlePageHide);
     };
-  }, [attempt, attemptId, finishExam, isSubmitted, questions]);
+  }, [attempt, attemptId, claimToken, finishExam, isSubmitted, questions]);
 
   if (!attempt) {
     return (

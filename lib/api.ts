@@ -44,6 +44,10 @@ export interface Question {
 
 export interface AttemptStart {
   attemptId: string;
+  /** Proof this browser started the attempt. The server requires it on submit and on
+      the claim-reward form; it's saved with the attempt in localStorage
+      (lib/attempt-session.ts) and never shown anywhere. */
+  claimToken: string;
   questions: Question[];
   totalSeconds: number;
   secondsPerQuestion: number | null;
@@ -129,13 +133,25 @@ export interface LeaderboardEntry {
   score: number;
   correctCount: number;
   totalCount: number;
-  attemptId: string;
+  /** A one-way key, not the attemptId (an attemptId used to be enough to claim someone
+      else's score). Compare with leaderboardEntryKey(yourAttemptId). */
+  entryKey: string;
 }
 
 /** Real top scorers — only people who also completed the claim-reward form (a name
     exists), so this never lists someone who merely finished the exam. */
 export function getLeaderboard(slug: string): Promise<LeaderboardEntry[]> {
   return request<LeaderboardEntry[]>(`/quiz/campaigns/${encodeURIComponent(slug)}/leaderboard`);
+}
+
+/** Length of the hex key the server derives (server/src/services/quiz-claim.ts). */
+const ENTRY_KEY_LENGTH = 32;
+
+/** The same key the server puts on a leaderboard row: first 32 hex chars of sha256(attemptId). */
+export async function leaderboardEntryKey(attemptId: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(attemptId));
+  const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return hex.slice(0, ENTRY_KEY_LENGTH);
 }
 
 export function startAttempt(slug: string, context: AttemptContext): Promise<AttemptStart> {
@@ -148,10 +164,11 @@ export function startAttempt(slug: string, context: AttemptContext): Promise<Att
 export function submitAttempt(
   attemptId: string,
   answers: { questionId: string; selected: string | null }[],
+  claimToken: string | undefined,
 ): Promise<SubmitResult> {
   return request<SubmitResult>(`/quiz/attempts/${encodeURIComponent(attemptId)}/submit`, {
     method: "POST",
-    body: JSON.stringify({ answers }),
+    body: JSON.stringify({ answers, claimToken }),
   });
 }
 
@@ -163,9 +180,10 @@ export function submitAttempt(
 export function submitAttemptBeacon(
   attemptId: string,
   answers: { questionId: string; selected: string | null }[],
+  claimToken: string | undefined,
 ): boolean {
   if (typeof navigator === "undefined" || !navigator.sendBeacon) return false;
-  const blob = new Blob([JSON.stringify({ answers })], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ answers, claimToken })], { type: "application/json" });
   return navigator.sendBeacon(`${API_BASE}/quiz/attempts/${encodeURIComponent(attemptId)}/submit`, blob);
 }
 
@@ -176,9 +194,13 @@ export interface LeadDetails {
   email: string;
 }
 
-export function captureLead(attemptId: string, details: LeadDetails): Promise<EmailResult> {
+export function captureLead(
+  attemptId: string,
+  details: LeadDetails,
+  claimToken: string | undefined,
+): Promise<EmailResult> {
   return request<EmailResult>(`/quiz/attempts/${encodeURIComponent(attemptId)}/email`, {
     method: "POST",
-    body: JSON.stringify(details),
+    body: JSON.stringify({ ...details, claimToken }),
   });
 }

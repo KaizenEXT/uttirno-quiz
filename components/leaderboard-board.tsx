@@ -7,7 +7,7 @@ import { content } from "@/constants/content";
 import { cn } from "@/lib/utils";
 import Navbar from '@/components/landing/navbar'
 import LeaderboardRankBar from "@/components/leaderboard-rank-bar";
-import { getActiveCampaign, getLeaderboard, type LeaderboardEntry } from "@/lib/api";
+import { getActiveCampaign, getLeaderboard, leaderboardEntryKey, type LeaderboardEntry } from "@/lib/api";
 import { loadLastAttemptId } from "@/lib/attempt-session";
 
 const formatNumber = (value: number) => value.toLocaleString("bn-BD");
@@ -20,6 +20,25 @@ const formatNumber = (value: number) => value.toLocaleString("bn-BD");
 export default function LeaderboardBoard() {
   const [entries, setEntries] = useState<LeaderboardEntry[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  // The leaderboard carries a hashed key, not attemptIds; hash our own id to find our row.
+  const [myEntryKey, setMyEntryKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    const attemptId = loadLastAttemptId();
+    if (!attemptId) return;
+    let cancelled = false;
+    leaderboardEntryKey(attemptId)
+      .then((key) => {
+        if (!cancelled) setMyEntryKey(key);
+      })
+      .catch(() => {
+        // No Web Crypto (very old browser or insecure origin): the bar just shows
+        // the submit-time rank instead of this list's rank.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,8 +72,7 @@ export default function LeaderboardBoard() {
   // rank bar should show THIS rank (rank within the claimed-lead subset actually
   // visible on this page) rather than their SubmitResult's rank (among all submitted
   // attempts) — see leaderboard-rank-bar.tsx's overrideRank prop.
-  const myAttemptId = loadLastAttemptId();
-  const myEntry = (entries ?? []).find((entry) => entry.attemptId === myAttemptId);
+  const myEntry = myEntryKey ? (entries ?? []).find((entry) => entry.entryKey === myEntryKey) : undefined;
 
   return (
     <main className="relative min-h-screen bg-background text-foreground">

@@ -9,6 +9,7 @@ import { content } from "@/constants/content";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ApiError, captureLead } from "@/lib/api";
+import { loadAttempt } from "@/lib/attempt-session";
 
 type ClaimRewardFormProps = {
   sessionId?: string;
@@ -75,7 +76,9 @@ export default function ClaimRewardForm({ sessionId }: ClaimRewardFormProps) {
     const age = String(formData.get("age") ?? "");
 
     try {
-      await captureLead(sessionId, { name, phone, email, ageRange: age });
+      // The token saved when this browser started the attempt — without it the server
+      // refuses the claim, so a leaked attemptId can't be claimed by someone else.
+      await captureLead(sessionId, { name, phone, email, ageRange: age }, loadAttempt(sessionId)?.claimToken);
       sessionStorage.setItem(
         rewardClaimKey(sessionId),
         JSON.stringify({ name, phone, email, age, submittedAt: Date.now() }),
