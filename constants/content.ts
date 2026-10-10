@@ -173,6 +173,7 @@ export const content = {
     claim_reward_phone: "ফোন নম্বর",
     claim_reward_email: "ইমেইল",
     claim_reward_age: "বয়স",
+    claim_reward_age_required: "বয়সসীমা নির্বাচন করুন।",
     claim_reward_age_options: [
         { value: "18-24", labelBn: "১৮ - ২৪" },
         { value: "24-30", labelBn: "২৪ - ৩০" },

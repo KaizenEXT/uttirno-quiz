@@ -10,6 +10,12 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ApiError, captureLead } from "@/lib/api";
 import { loadAttempt } from "@/lib/attempt-session";
+import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
+
+const AGE_OPTIONS: SelectOption[] = content.claim_reward_age_options.map((range) => ({
+  value: range.value,
+  label: range.labelBn,
+}));
 
 type ClaimRewardFormProps = {
   sessionId?: string;
@@ -25,6 +31,7 @@ export default function ClaimRewardForm({ sessionId }: ClaimRewardFormProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [ageRange, setAgeRange] = useState("");
+  const [ageMissing, setAgeMissing] = useState(false);
   const [isCheckingExistingClaim, setIsCheckingExistingClaim] = useState(true);
 
   // sessionId is the real attemptId the server issued (see exam-rules-dialog.tsx) — a
@@ -64,6 +71,14 @@ export default function ClaimRewardForm({ sessionId }: ClaimRewardFormProps) {
     event.preventDefault();
     if (!hasValidSession || !sessionId || isSubmitting) {
       setHasError(true);
+      return;
+    }
+
+    // The custom age dropdown can't use the browser's `required`, so check it here.
+    if (!ageRange) {
+      setAgeMissing(true);
+      setHasError(true);
+      setErrorMessage(content.claim_reward_age_required);
       return;
     }
 
@@ -199,26 +214,17 @@ export default function ClaimRewardForm({ sessionId }: ClaimRewardFormProps) {
           </span>
         </label>
 
-        <label className="relative block">
-          <select
-            name="age"
-            required
-            value={ageRange}
-            onChange={(event) => setAgeRange(event.target.value)}
-            className="h-12 w-full rounded-lg border border-input bg-background px-3 pt-3 font-bengali text-sm outline-none transition focus:border-ring focus:ring-3 focus:ring-ring/20"
-          >
-            <option value="" disabled />
-            {content.claim_reward_age_options.map((range) => (
-              <option key={range.value} value={range.value}>{range.labelBn}</option>
-            ))}
-          </select>
-          <span className={cn(
-            "pointer-events-none absolute left-3 bg-background px-1 font-bengali text-muted-foreground transition-all",
-            ageRange ? "top-0 text-xs text-primary" : "top-1/2 -translate-y-1/2 text-sm",
-          )}>
-            {content.claim_reward_age}
-          </span>
-        </label>
+        <CustomSelect
+          name="age"
+          label={content.claim_reward_age}
+          options={AGE_OPTIONS}
+          value={ageRange}
+          onChange={(value) => {
+            setAgeRange(value);
+            setAgeMissing(false);
+          }}
+          invalid={ageMissing}
+        />
       </div>
 
       {hasError && (
