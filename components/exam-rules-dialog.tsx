@@ -38,7 +38,8 @@ export default function ExamRulesDialog({ children, nativeButton = true }: ExamR
   // Set only when this browser already has a SUBMITTED result cached locally (not just
   // a started-but-abandoned attempt) — see lib/attempt-session.ts. When set, this
   // button skips the whole "start exam" flow entirely (no point re-opening the rules
-  // dialog for an exam already finished) and goes straight to the share page instead.
+  // dialog for an exam already finished) and goes straight to the result screen
+  // (/exams shows the saved result with UNO's analysis) instead.
   const [completedAttemptId, setCompletedAttemptId] = useState<string | null>(null);
   // Set when this browser has an attempt that was started but never submitted — the
   // actual bug this pair of states was added for: a visitor who left mid-exam and came
@@ -128,7 +129,8 @@ export default function ExamRulesDialog({ children, nativeButton = true }: ExamR
       {
         onClick: (event: React.MouseEvent) => {
           event.preventDefault();
-          router.push(`/share?sessionId=${encodeURIComponent(completedAttemptId)}`);
+          // The result screen (score, UNO's analysis, then claim/share), not /share.
+          router.push(`/exams?sessionId=${encodeURIComponent(completedAttemptId)}`);
         },
       } as React.HTMLAttributes<HTMLElement>,
       <>
