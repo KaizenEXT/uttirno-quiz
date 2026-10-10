@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { ApiError, submitAttempt, submitAttemptBeacon, type Question } from "@/lib/api";
 import { loadAttempt, loadAttemptResult, saveAttemptResult } from "@/lib/attempt-session";
 import { formatRankMessage } from "@/lib/rank-message";
+import UnoAnalysisPanel from "@/components/uno-analysis";
 
 const draftKey = (attemptId: string) => `uttirno:exam-draft:${attemptId}`;
 const rewardClaimKey = (attemptId: string) => `uttirno:reward-claim:${attemptId}`;
@@ -264,6 +265,12 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
               <p className="mt-3 font-bengali text-sm font-medium text-primary">{resultRankMessage}</p>
             </div>
           </div>
+          <UnoAnalysisPanel
+            attemptId={attemptId}
+            claimToken={claimToken}
+            score={result.score}
+            subjects={result.subjects ?? []}
+          />
           <Link
             href={`${hasClaimedReward(attemptId) ? "/share" : "/claim-reward"}?sessionId=${encodeURIComponent(attemptId)}`}
             className={cn(buttonVariants({ size: "lg" }), "mt-8 w-full rounded-full font-bengali")}

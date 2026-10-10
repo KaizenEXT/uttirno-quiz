@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import ExamArena from "@/components/exam-arena";
+import ExamArenaClient from "@/components/exam-arena-client";
 import { content } from "@/constants/content";
 
 export const metadata: Metadata = {
@@ -19,5 +19,5 @@ export default async function ExamsPage({ searchParams }: ExamsPageProps) {
     ? params.sessionId[0]
     : params.sessionId;
 
-  return <ExamArena sessionId={sessionId ?? ""} />;
+  return <ExamArenaClient sessionId={sessionId ?? ""} />;
 }

@@ -76,6 +76,29 @@ export interface SubmitResult {
   foundingRemaining: number;
   alreadySubmitted: boolean;
   review: ReviewItem[];
+  /** Missing on results saved by older builds — treat as empty. */
+  subjects?: SubjectStat[];
+}
+
+export type SubjectVerdict = "strong" | "weak" | "ok";
+
+export interface SubjectStat {
+  subjectId: string;
+  nameBn: string;
+  correct: number;
+  total: number;
+  verdict: SubjectVerdict;
+}
+
+/** The Rive mascot's moods the analysis uses (server/src/services/quiz-analysis.ts). */
+export type AnalysisMood = "excited" | "happy" | "thinking" | "sad";
+
+export interface UnoAnalysis {
+  headlineBn: string;
+  tipsBn: string[];
+  mood: AnalysisMood;
+  source: "ai" | "template";
+  subjects: SubjectStat[];
 }
 
 export interface EmailResult {
@@ -185,6 +208,15 @@ export function submitAttemptBeacon(
   if (typeof navigator === "undefined" || !navigator.sendBeacon) return false;
   const blob = new Blob([JSON.stringify({ answers, claimToken })], { type: "application/json" });
   return navigator.sendBeacon(`${API_BASE}/quiz/attempts/${encodeURIComponent(attemptId)}/submit`, blob);
+}
+
+/** UNO's advice for a submitted attempt. Generated once server-side (AI, or template
+    when the AI is unavailable) and cached, so calling this again is free. */
+export function getAnalysis(attemptId: string, claimToken: string | undefined): Promise<UnoAnalysis> {
+  return request<UnoAnalysis>(`/quiz/attempts/${encodeURIComponent(attemptId)}/analysis`, {
+    method: "POST",
+    body: JSON.stringify({ claimToken }),
+  });
 }
 
 export interface LeadDetails {

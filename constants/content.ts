@@ -159,6 +159,13 @@ export const content = {
     exam_option_labels: ["ক", "খ", "গ", "ঘ"],
     exam_return_home: "হোমে ফিরে যান",
     exam_claim_prize: "অফার ক্লেইম করুন",
+    // UNO's analysis on the result screen (components/uno-analysis.tsx).
+    uno_alt: "UNO, উত্তীর্ণের মাসকট",
+    uno_thinking: "UNO আপনার উত্তরগুলো দেখছে…",
+    uno_failed: "UNO-র পরামর্শ এখন আনা যায়নি — বিষয়ভিত্তিক ফলাফল নিচে দেখুন।",
+    uno_subjects_title: "বিষয়ভিত্তিক ফলাফল",
+    uno_tips_title: "UNO-র পরামর্শ",
+    uno_verdict: { strong: "শক্তির জায়গা", weak: "আরও কাজ দরকার", ok: "মোটামুটি" },
     claim_reward_title: "CLAIM YOUR REWARDS",
     claim_reward_description:
         "আপনার কুপন কোড পেতে নিচের তথ্যগুলো সঠিকেভাবে পূরণ করুন - ইমেইল অথবা এসএমএসের মাধ্যমে কুপন কোড পাঠিয়ে দেওয়া হবে ",
