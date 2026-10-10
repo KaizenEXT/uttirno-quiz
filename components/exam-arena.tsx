@@ -233,10 +233,14 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
   if (isSubmitted && result) {
     const scorePercentage = result.score;
     const resultRankMessage = formatRankMessage(result);
+    const claimHref = `${hasClaimedReward(attemptId) ? "/share" : "/claim-reward"}?sessionId=${encodeURIComponent(attemptId)}`;
 
     return (
-      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-6 py-12 text-foreground">
-        <div className="w-full max-w-lg rounded-[2rem] border border-border bg-card p-8 text-center shadow-xl sm:p-12">
+      // Phones: one stacked card. Large screens: one screen, two columns — the score and
+      // the claim button on the left, UNO's analysis on the right.
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-8 text-foreground sm:px-6 lg:py-6">
+        <div className="grid w-full max-w-lg overflow-hidden rounded-[2rem] border border-border bg-card shadow-xl lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="flex flex-col justify-center p-8 text-center sm:p-10 lg:p-12">
           <CheckCircle2 className="mx-auto size-14 text-primary" />
           <h1 className="mt-6 font-bengali text-3xl font-semibold sm:text-4xl">
             {content.exam_submitted_title}
@@ -244,10 +248,10 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
           <p className="mt-3 font-bengali text-sm leading-7 text-muted-foreground">
             {autoSubmitReason === "tab" ? content.exam_tab_violation : content.exam_submitted_description}
           </p>
-          <div className="mt-8 grid gap-6 rounded-2xl border border-border bg-secondary/50 p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:text-left">
+          <div className="mt-8 grid gap-6 rounded-2xl border border-border bg-secondary/50 p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:text-left lg:grid-cols-1 lg:text-center xl:grid-cols-[auto_1fr] xl:text-left">
             <div
               aria-label={`${scorePercentage}% ${content.exam_percentage_label}`}
-              className="relative mx-auto flex size-32 shrink-0 items-center justify-center rounded-full sm:mx-0"
+              className="relative mx-auto flex size-32 shrink-0 items-center justify-center rounded-full sm:mx-0 lg:mx-auto xl:mx-0"
               style={{
                 backgroundImage: `conic-gradient(from -90deg, var(--primary) 0 ${scorePercentage}%, var(--secondary) ${scorePercentage}% 100%)`,
               }}
@@ -265,19 +269,19 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
               <p className="mt-3 font-bengali text-sm font-medium text-primary">{resultRankMessage}</p>
             </div>
           </div>
-          <UnoAnalysisPanel
-            attemptId={attemptId}
-            claimToken={claimToken}
-            score={result.score}
-            subjects={result.subjects ?? []}
-          />
-          <Link
-            href={`${hasClaimedReward(attemptId) ? "/share" : "/claim-reward"}?sessionId=${encodeURIComponent(attemptId)}`}
-            className={cn(buttonVariants({ size: "lg" }), "mt-8 w-full rounded-full font-bengali")}
-          >
-            <Gift aria-hidden="true" />
-            {content.exam_claim_prize}
-          </Link>
+          <ClaimPrizeLink href={claimHref} className="mt-8 hidden lg:inline-flex" />
+        </div>
+        <UnoAnalysisPanel
+          attemptId={attemptId}
+          claimToken={claimToken}
+          score={result.score}
+          subjects={result.subjects ?? []}
+          className="border-t border-border bg-secondary/40 p-6 sm:p-8 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:border-l lg:border-t-0 lg:p-10"
+        />
+        {/* Phones: the button comes after UNO's analysis, at the end of the card. */}
+        <div className="bg-secondary/40 px-6 pb-8 sm:px-8 lg:hidden">
+          <ClaimPrizeLink href={claimHref} />
+        </div>
         </div>
       </main>
     );
@@ -473,5 +477,14 @@ export default function ExamArena({ sessionId: attemptId }: ExamArenaProps) {
         )}
       </div>
     </main>
+  );
+}
+
+function ClaimPrizeLink({ href, className }: { href: string; className?: string }) {
+  return (
+    <Link href={href} className={cn(buttonVariants({ size: "lg" }), "w-full rounded-full font-bengali", className)}>
+      <Gift aria-hidden="true" />
+      {content.exam_claim_prize}
+    </Link>
   );
 }

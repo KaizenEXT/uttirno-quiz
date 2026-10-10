@@ -152,3 +152,11 @@
     @apply font-sans scroll-smooth;
   }
 }
+/* No visible scrollbars anywhere (owner's request, 2026-10-10). Scrolling itself still
+   works — wheel, touch, keyboard — only the bar isn't drawn. */
+* {
+  scrollbar-width: none; /* Firefox, Chromium 121+ */
+}
+*::-webkit-scrollbar {
+  display: none; /* older Chromium, Safari */
+}

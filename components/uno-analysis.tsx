@@ -34,6 +34,8 @@ interface UnoAnalysisProps {
   score: number;
   /** From the submit result — shown at once, before the advice arrives. */
   subjects: SubjectStat[];
+  /** Outer styling — the caller decides whether this sits in a card or a column. */
+  className?: string;
 }
 
 /**
@@ -41,7 +43,7 @@ interface UnoAnalysisProps {
  * result shows strong and weak areas, and the advice (AI-written or template, decided
  * server-side) appears in UNO's speech bubble.
  */
-export default function UnoAnalysisPanel({ attemptId, claimToken, score, subjects }: UnoAnalysisProps) {
+export default function UnoAnalysisPanel({ attemptId, claimToken, score, subjects, className }: UnoAnalysisProps) {
   const [analysis, setAnalysis] = useState<UnoAnalysis | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const [talking, setTalking] = useState(false);
@@ -74,7 +76,7 @@ export default function UnoAnalysisPanel({ attemptId, claimToken, score, subject
   const bubble = status === "ready" && analysis ? analysis.headlineBn : status === "failed" ? content.uno_failed : content.uno_thinking;
 
   return (
-    <section className="mt-8 rounded-2xl border border-border bg-secondary/40 p-5 text-left sm:p-6">
+    <section className={cn("text-left", className)}>
       <div className="flex items-end gap-4">
         <UnoMascot
           mood={mood}
@@ -94,28 +96,32 @@ export default function UnoAnalysisPanel({ attemptId, claimToken, score, subject
         </p>
       </div>
 
-      {shownSubjects.length > 0 && <SubjectBars subjects={shownSubjects} />}
+      {/* Stacked on phones; subjects and advice side by side on large screens so the
+          whole result fits one screen. */}
+      <div className="mt-6 grid gap-6 xl:grid-cols-2 xl:gap-8">
+        {shownSubjects.length > 0 && <SubjectBars subjects={shownSubjects} />}
 
-      {status === "ready" && analysis && (
-        <div className="mt-6">
-          <h3 className="font-bengali text-sm font-semibold text-foreground">{content.uno_tips_title}</h3>
-          <ul className="mt-3 space-y-2.5">
-            {analysis.tipsBn.map((tip) => (
-              <li key={tip} className="flex gap-2.5 font-bengali text-sm leading-6 text-muted-foreground">
-                <PiLightbulb aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
-                {tip}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        {status === "ready" && analysis && (
+          <div>
+            <h3 className="font-bengali text-sm font-semibold text-foreground">{content.uno_tips_title}</h3>
+            <ul className="mt-3 space-y-2.5">
+              {analysis.tipsBn.map((tip) => (
+                <li key={tip} className="flex gap-2.5 font-bengali text-sm leading-6 text-muted-foreground">
+                  <PiLightbulb aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
+                  {tip}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
 
 function SubjectBars({ subjects }: { subjects: SubjectStat[] }) {
   return (
-    <div className="mt-6">
+    <div>
       <h3 className="font-bengali text-sm font-semibold text-foreground">{content.uno_subjects_title}</h3>
       <ul className="mt-3 space-y-3">
         {subjects.map((s) => {
