@@ -14,15 +14,11 @@ export default function ThemeLogo({ alt = "Logo", className }: ThemeLogoProps) {
       <Image
         src={LogoDark}
         alt={alt}
-        width={60}
-        height={72}
         className={`h-8 w-auto object-contain dark:hidden ${className ?? ""}`}
       />
       <Image
         src={LogoLight}
         alt={alt}
-        width={60}
-        height={72}
         className={`hidden h-8 w-auto object-contain dark:block ${className ?? ""}`}
       />
     </>

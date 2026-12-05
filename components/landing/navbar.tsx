@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { TiChevronRight } from "react-icons/ti";
 import { content } from "@/constants/content";
 import ThemeLogo from "@/components/theme-logo";
+import ThemeToggle from "@/components/theme-toggle";
 import ExamRulesDialog from "@/components/exam-rules-dialog";
 
 const Navbar = () => {
@@ -19,6 +20,7 @@ const Navbar = () => {
 
         {/* Right CTA */}
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <ExamRulesDialog>
             <Button
               variant="default"
