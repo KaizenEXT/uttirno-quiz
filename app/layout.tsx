@@ -75,10 +75,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // Single value, not a light/dark media-query pair — the app is dark-only for now
-  // (see RootLayout's ThemeProvider), so the browser chrome should always match that
-  // regardless of the device's own color-scheme setting.
-  themeColor: "#001619",
+  // Matches --background in app/globals.css for each theme, so the browser
+  // chrome follows whichever theme is actually active.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f3ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1420" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -91,13 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${tiroBangla.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {/* Dark-only for now — light mode isn't in good shape yet. forcedTheme locks
-            next-themes to "dark" regardless of device/system preference or any
-            previously stored choice (the toggle that used to let visitors override
-            this has been removed — components/theme-toggle.tsx). Revisit once light
-            mode is actually ready: drop forcedTheme, restore enableSystem, bring the
-            toggle back. */}
-        <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark">
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           {children}
         </ThemeProvider>
       </body>
